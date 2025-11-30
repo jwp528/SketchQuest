@@ -1,0 +1,160 @@
+@inject IJSRuntime JSRuntime
+
+<div class="drawing-canvas-container">
+    <div class="canvas-header">
+        <h4>@PromptTitle</h4>
+        <p class="text-muted">@PromptDescription</p>
+    </div>
+
+    <div class="canvas-tools">
+        <div class="btn-group" role="group">
+            <button type="button" class="btn btn-outline-primary @(CurrentTool == "pen" ? "active" : "")" 
+                    @onclick='() => SetTool("pen")'>
+                <i class="bi bi-pen"></i> Pen
+            </button>
+            <button type="button" class="btn btn-outline-primary @(CurrentTool == "eraser" ? "active" : "")" 
+                    @onclick='() => SetTool("eraser")'>
+                <i class="bi bi-eraser"></i> Eraser
+            </button>
+        </div>
+
+        <div class="color-picker">
+            <label>Color:</label>
+            <input type="color" class="form-control form-control-color" @bind="CurrentColor" @bind:event="oninput" />
+        </div>
+
+        <div class="brush-size">
+            <label>Size: @BrushSize</label>
+            <input type="range" class="form-range" min="1" max="20" @bind="BrushSize" @bind:event="oninput" />
+        </div>
+
+        <button type="button" class="btn btn-outline-danger" @onclick="ClearCanvas">
+            <i class="bi bi-trash"></i> Clear
+        </button>
+    </div>
+
+    <div class="canvas-wrapper">
+        <canvas @ref="canvasReference" 
+                id="drawingCanvas"
+                width="800" 
+                height="600"
+                @onmousedown="OnMouseDown"
+                @onmousemove="OnMouseMove"
+                @onmouseup="OnMouseUp"
+                @onmouseleave="OnMouseUp"
+                @ontouchstart="OnTouchStart"
+                @ontouchmove="OnTouchMove"
+                @ontouchend="OnTouchEnd"></canvas>
+    </div>
+
+    <div class="canvas-actions mt-3">
+        <button type="button" class="btn btn-success btn-lg" @onclick="SaveDrawing" disabled="@IsSaving">
+            @if (IsSaving)
+            {
+                <span class="spinner-border spinner-border-sm me-2"></span>
+            }
+            <i class="bi bi-check-circle"></i> Save & Continue
+        </button>
+        @if (AllowSkip)
+        {
+            <button type="button" class="btn btn-outline-secondary btn-lg" @onclick="Skip">
+                Skip for Now
+            </button>
+        }
+    </div>
+</div>
+
+@code {
+    [Parameter] public string PromptTitle { get; set; } = "Draw something!";
+    [Parameter] public string PromptDescription { get; set; } = "";
+    [Parameter] public EventCallback<string> OnDrawingSaved { get; set; }
+    [Parameter] public EventCallback OnSkipped { get; set; }
+    [Parameter] public bool AllowSkip { get; set; } = false;
+
+    private ElementReference canvasReference;
+    private bool isDrawing = false;
+    private string CurrentTool = "pen";
+    private string CurrentColor = "#000000";
+    private int BrushSize = 3;
+    private bool IsSaving = false;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            await JSRuntime.InvokeVoidAsync("initializeCanvas", canvasReference);
+        }
+    }
+
+    private void SetTool(string tool)
+    {
+        CurrentTool = tool;
+    }
+
+    private async Task OnMouseDown(MouseEventArgs e)
+    {
+        isDrawing = true;
+        await JSRuntime.InvokeVoidAsync("startDrawing", e.OffsetX, e.OffsetY, CurrentColor, BrushSize, CurrentTool);
+    }
+
+    private async Task OnMouseMove(MouseEventArgs e)
+    {
+        if (isDrawing)
+        {
+            await JSRuntime.InvokeVoidAsync("draw", e.OffsetX, e.OffsetY);
+        }
+    }
+
+    private void OnMouseUp()
+    {
+        isDrawing = false;
+    }
+
+    private async Task OnTouchStart(TouchEventArgs e)
+    {
+        if (e.Touches.Length > 0)
+        {
+            var touch = e.Touches[0];
+            isDrawing = true;
+            await JSRuntime.InvokeVoidAsync("startDrawingTouch", touch.ClientX, touch.ClientY, CurrentColor, BrushSize, CurrentTool);
+        }
+    }
+
+    private async Task OnTouchMove(TouchEventArgs e)
+    {
+        if (isDrawing && e.Touches.Length > 0)
+        {
+            var touch = e.Touches[0];
+            await JSRuntime.InvokeVoidAsync("drawTouch", touch.ClientX, touch.ClientY);
+        }
+    }
+
+    private void OnTouchEnd()
+    {
+        isDrawing = false;
+    }
+
+    private async Task ClearCanvas()
+    {
+        await JSRuntime.InvokeVoidAsync("clearCanvas");
+    }
+
+    private async Task SaveDrawing()
+    {
+        IsSaving = true;
+        try
+        {
+            var imageDataUrl = await JSRuntime.InvokeAsync<string>("getCanvasDataUrl");
+            await OnDrawingSaved.InvokeAsync(imageDataUrl);
+        }
+        finally
+        {
+            IsSaving = false;
+        }
+    }
+
+    private async Task Skip()
+    {
+        await OnSkipped.InvokeAsync();
+    }
+}

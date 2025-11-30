@@ -1,0 +1,56 @@
+@inject IJSRuntime JSRuntime
+
+<div class="drawing-reveal-container @(IsVisible ? "visible" : "")">
+    <div class="drawing-reveal-content">
+        <div class="drawing-reveal-header">
+            <h2 class="text-center mb-4">@Title</h2>
+        </div>
+
+        <div class="drawing-showcase">
+            <div class="drawing-frame">
+                <div class="sparkle sparkle-1">?</div>
+                <div class="sparkle sparkle-2">?</div>
+                <div class="sparkle sparkle-3">?</div>
+                <div class="sparkle sparkle-4">?</div>
+                <img src="@DrawingDataUrl" alt="Your drawing" class="user-drawing" />
+            </div>
+        </div>
+
+        @if (!string.IsNullOrEmpty(ContextText))
+        {
+            <div class="drawing-context">
+                <p class="lead">@ContextText</p>
+            </div>
+        }
+
+        <div class="drawing-reveal-actions">
+            <button class="btn btn-success btn-lg pulse-button" @onclick="Continue">
+                Continue Adventure <i class="bi bi-arrow-right"></i>
+            </button>
+        </div>
+    </div>
+</div>
+
+@code {
+    [Parameter] public string Title { get; set; } = "Your Creation!";
+    [Parameter] public string DrawingDataUrl { get; set; } = "";
+    [Parameter] public string ContextText { get; set; } = "";
+    [Parameter] public EventCallback OnContinue { get; set; }
+
+    private bool IsVisible = false;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            await Task.Delay(100);
+            IsVisible = true;
+            StateHasChanged();
+        }
+    }
+
+    private async Task Continue()
+    {
+        await OnContinue.InvokeAsync();
+    }
+}

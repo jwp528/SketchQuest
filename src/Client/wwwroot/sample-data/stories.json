@@ -1,0 +1,142 @@
+[
+  {
+    "id": "dragon-valley",
+    "title": "The Dragon of Crystal Valley",
+    "description": "Help a young hero rescue the village from a mysterious dragon who has stolen all the crystals.",
+    "coverImageUrl": "images/stories/dragon-valley.jpg",
+    "category": "Fantasy Adventure",
+    "estimatedMinutes": 15,
+    "segments": [
+      {
+        "order": 1,
+        "content": "Once upon a time, in a peaceful village called Crystal Valley, everyone lived happily. The valley was famous for its beautiful glowing crystals that lit up the night. But one day, a mysterious dragon appeared and stole all the crystals! The village was left in darkness.",
+        "drawingPrompt": null
+      },
+      {
+        "order": 2,
+        "content": "A brave young hero decided to go on a quest to find the dragon and bring back the crystals. Before leaving, the hero needed to prepare for the journey.",
+        "postDrawingContent": "With courage in their heart and determination in their eyes, YOUR hero set off on the adventure of a lifetime! The villagers cheered as they watched their champion begin the quest.",
+        "drawingPrompt": {
+          "id": "hero-character",
+          "title": "Draw Your Hero",
+          "description": "What does your brave hero look like? Draw them with their adventuring gear!"
+        }
+      },
+      {
+        "order": 3,
+        "content": "The hero journeyed through the dark forest and finally found the dragon's cave. At the entrance, they discovered a magical sword stuck in a stone!",
+        "postDrawingContent": "YOUR magnificent sword glowed with ancient magic! As the hero pulled it from the stone, energy surged through them. This legendary weapon would light the way through the darkest caves!",
+        "drawingPrompt": {
+          "id": "magic-sword",
+          "title": "Draw the Magical Sword",
+          "description": "Design a powerful sword that will help defeat the dragon. Make it special!"
+        }
+      },
+      {
+        "order": 4,
+        "content": "Inside the cave, the hero finally met the dragon. But surprise! The dragon wasn't mean at all. The dragon explained that it took the crystals because they reminded it of the stars, and the dragon was very lonely.",
+        "postDrawingContent": "THIS is the dragon that everyone feared! But looking at its kind eyes, the hero understood - sometimes those who seem scary are just looking for friendship.",
+        "drawingPrompt": {
+          "id": "friendly-dragon",
+          "title": "Draw the Lonely Dragon",
+          "description": "Draw what the dragon looks like. Remember, this dragon is not mean, just lonely!"
+        }
+      },
+      {
+        "order": 5,
+        "content": "The hero had an idea! Instead of fighting, the hero suggested the dragon could visit the village and make new friends. The dragon loved this idea and returned all the crystals. The village celebrated with a big party, and the dragon became the village's protector and friend. Everyone lived happily ever after!",
+        "postDrawingContent": "And here's how the whole village came together! YOUR celebration scene shows the moment when friendship saved the day. The crystals shone brighter than ever, and the dragon finally found the family it had always wanted!",
+        "drawingPrompt": {
+          "id": "celebration",
+          "title": "Draw the Celebration",
+          "description": "Draw the village celebration with the hero, dragon, and villagers all together!"
+        }
+      }
+    ]
+  },
+  {
+    "id": "space-explorer",
+    "title": "Journey to Planet Zorblax",
+    "description": "Join Captain Nova on an exciting space adventure to discover a mysterious alien planet.",
+    "coverImageUrl": "images/stories/space-explorer.jpg",
+    "category": "Science Fiction",
+    "estimatedMinutes": 12,
+    "segments": [
+      {
+        "order": 1,
+        "content": "Captain Nova received a strange signal from a distant planet called Zorblax. The signal contained beautiful music that no one had ever heard before. Nova decided to investigate!",
+        "postDrawingContent": "YOUR incredible spaceship blasted off into the cosmos! With its powerful engines and sleek design, it soared past stars and nebulas, heading toward the mysterious musical planet.",
+        "drawingPrompt": {
+          "id": "spaceship",
+          "title": "Draw Your Spaceship",
+          "description": "Design the spaceship that will take you to Planet Zorblax!"
+        }
+      },
+      {
+        "order": 2,
+        "content": "After a long journey through the stars, Captain Nova finally arrived at Planet Zorblax. The planet had purple skies, floating islands, and glowing plants everywhere!",
+        "postDrawingContent": "THIS is Planet Zorblax, brought to life by your imagination! Captain Nova gasped at the breathtaking sight. The planet was even more beautiful than the signal suggested!",
+        "drawingPrompt": {
+          "id": "alien-planet",
+          "title": "Draw Planet Zorblax",
+          "description": "What does this amazing alien planet look like? Draw the landscape!"
+        }
+      },
+      {
+        "order": 3,
+        "content": "While exploring, Nova discovered friendly aliens who created the music. They were called the Melodians, and they communicated through song!",
+        "postDrawingContent": "Meet YOUR Melodian! This wonderful being welcomed Captain Nova with a symphony of colors and sounds. The Melodian's unique appearance reflected its musical nature!",
+        "drawingPrompt": {
+          "id": "alien-friend",
+          "title": "Draw a Melodian",
+          "description": "Design one of the musical aliens. What do they look like?"
+        }
+      },
+      {
+        "order": 4,
+        "content": "The Melodians taught Captain Nova their music and shared stories of the universe. Nova recorded everything and promised to visit again. With new friends across the stars, Nova headed home with amazing memories and recordings to share with Earth!",
+        "drawingPrompt": null
+      }
+    ]
+  },
+  {
+    "id": "underwater-mystery",
+    "title": "The Secret of Coral Cove",
+    "description": "Dive deep into the ocean to solve the mystery of the missing sea creatures.",
+    "coverImageUrl": "images/stories/underwater-mystery.jpg",
+    "category": "Mystery Adventure",
+    "estimatedMinutes": 10,
+    "segments": [
+      {
+        "order": 1,
+        "content": "Marina was a marine biologist who loved studying sea creatures. One morning, she noticed that many fish had disappeared from Coral Cove. She put on her diving gear to investigate.",
+        "postDrawingContent": "This is YOUR Marina! Equipped with the diving gear you designed, she dove beneath the waves, ready to solve the mystery of Coral Cove!",
+        "drawingPrompt": {
+          "id": "diver-marina",
+          "title": "Draw Marina the Diver",
+          "description": "Draw Marina in her diving gear, ready for underwater adventure!"
+        }
+      },
+      {
+        "order": 2,
+        "content": "Swimming deeper, Marina discovered a hidden underwater cave. Inside, she found all the missing fish gathered around something glowing!",
+        "postDrawingContent": "Look at YOUR mysterious underwater cave! Marina swam carefully through this enchanted space, mesmerized by the glowing light that drew all the fish here.",
+        "drawingPrompt": {
+          "id": "underwater-cave",
+          "title": "Draw the Mysterious Cave",
+          "description": "What does the underwater cave look like? Don't forget the glowing object!"
+        }
+      },
+      {
+        "order": 3,
+        "content": "The glowing object turned out to be a rare pearl that sang beautiful melodies. The fish were attracted to its song! Marina carefully moved the pearl to a safe spot where all sea creatures could enjoy it, and the fish happily returned to their homes.",
+        "postDrawingContent": "Behold YOUR magical singing pearl! Its beautiful glow and enchanting melody brought all the sea creatures together. Marina's discovery saved Coral Cove and gave the ocean a precious treasure!",
+        "drawingPrompt": {
+          "id": "magical-pearl",
+          "title": "Draw the Singing Pearl",
+          "description": "Draw the magical pearl that sings. Make it beautiful and glowing!"
+        }
+      }
+    ]
+  }
+]

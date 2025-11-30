@@ -1,0 +1,218 @@
+@page "/story/{StoryId}"
+@inject StoryService StoryService
+@inject NavigationManager Navigation
+
+<PageTitle>@(currentStory?.Title ?? "Story")</PageTitle>
+
+<div class="story-progress-container">
+    @if (currentStory == null)
+    {
+        <div class="text-center">
+            <div class="spinner-border text-primary" role="status">
+                <span class="visually-hidden">Loading...</span>
+            </div>
+            <p class="mt-3">Loading story...</p>
+        </div>
+    }
+    else if (isComplete)
+    {
+        <div class="story-complete">
+            <div class="text-center">
+                <h1 class="display-2">?? Quest Complete! ??</h1>
+                <p class="lead">You've finished <strong>@currentStory.Title</strong></p>
+                
+                <div class="mt-5">
+                    <h3>Your Drawings</h3>
+                    <div class="row g-3 mt-3">
+                        @foreach (var drawing in completedDrawings)
+                        {
+                            <div class="col-md-4">
+                                <div class="drawing-gallery-item">
+                                    <img src="@drawing.ImageDataUrl" alt="@drawing.Title" class="img-fluid" />
+                                    <p class="mt-2"><strong>@drawing.Title</strong></p>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                </div>
+
+                <div class="mt-5">
+                    <button class="btn btn-quest-accept me-3" @onclick="StartNewStory">
+                        Choose Another Story
+                    </button>
+                    <button class="btn btn-outline-secondary btn-lg" @onclick="GoHome">
+                        Return Home
+                    </button>
+                </div>
+            </div>
+        </div>
+    }
+    else if (currentSegment != null)
+    {
+        <div class="story-header">
+            <h2>@currentStory.Title</h2>
+            <div class="progress mb-3">
+                <div class="progress-bar" role="progressbar" 
+                     style="width: @(progress)%" 
+                     aria-valuenow="@progress" 
+                     aria-valuemin="0" 
+                     aria-valuemax="100">
+                    @progress%
+                </div>
+            </div>
+        </div>
+
+        @if (showDrawingReveal && currentSegment.DrawingPrompt?.IsCompleted == true)
+        {
+            <DrawingReveal 
+                Title="@($"Look at your amazing {currentSegment.DrawingPrompt.Title}!")"
+                DrawingDataUrl="@currentSegment.DrawingPrompt.ImageDataUrl"
+                ContextText="@currentSegment.PostDrawingContent"
+                OnContinue="HandleRevealContinue" />
+        }
+        else if (!showDrawingPrompt)
+        {
+            <div class="story-content-section">
+                <div class="story-text">
+                    <p>@currentSegment.Content</p>
+                </div>
+
+                <div class="story-actions">
+                    @if (currentSegment.HasDrawingPrompt)
+                    {
+                        <button class="btn btn-primary btn-lg" @onclick="ShowDrawingPrompt">
+                            <i class="bi bi-pencil-square"></i> Start Drawing
+                        </button>
+                    }
+                    else
+                    {
+                        <button class="btn btn-success btn-lg" @onclick="ContinueStory">
+                            Continue <i class="bi bi-arrow-right"></i>
+                        </button>
+                    }
+                </div>
+            </div>
+        }
+        else if (currentSegment.DrawingPrompt != null)
+        {
+            <DrawingCanvas 
+                PromptTitle="@currentSegment.DrawingPrompt.Title"
+                PromptDescription="@currentSegment.DrawingPrompt.Description"
+                OnDrawingSaved="HandleDrawingSaved"
+                OnSkipped="HandleDrawingSkipped"
+                AllowSkip="true" />
+        }
+    }
+</div>
+
+@code {
+    [Parameter] public string StoryId { get; set; } = "";
+    
+    private Story? currentStory;
+    private StorySegment? currentSegment;
+    private bool showDrawingPrompt = false;
+    private bool showDrawingReveal = false;
+    private bool isComplete = false;
+    private int progress = 0;
+    private List<DrawingPrompt> completedDrawings = new();
+
+    protected override async Task OnInitializedAsync()
+    {
+        currentStory = StoryService.GetCurrentStory();
+        
+        if (currentStory == null || currentStory.Id != StoryId)
+        {
+            currentStory = await StoryService.GetStoryByIdAsync(StoryId);
+            if (currentStory != null)
+            {
+                StoryService.StartStory(currentStory);
+            }
+        }
+
+        LoadCurrentSegment();
+    }
+
+    private void LoadCurrentSegment()
+    {
+        if (currentStory == null) return;
+
+        currentSegment = StoryService.GetCurrentSegment();
+        progress = StoryService.GetProgress();
+        
+        if (currentSegment == null)
+        {
+            CompleteStory();
+        }
+    }
+
+    private void ShowDrawingPrompt()
+    {
+        showDrawingPrompt = true;
+    }
+
+    private async Task HandleDrawingSaved(string imageDataUrl)
+    {
+        if (currentSegment?.DrawingPrompt != null)
+        {
+            StoryService.SaveDrawing(currentSegment.DrawingPrompt.Id, imageDataUrl);
+            
+            // Show the drawing reveal if there's post-drawing content
+            if (currentSegment.HasPostDrawingContent)
+            {
+                showDrawingPrompt = false;
+                showDrawingReveal = true;
+                return;
+            }
+        }
+        
+        await ContinueStory();
+    }
+
+    private async Task HandleDrawingSkipped()
+    {
+        await ContinueStory();
+    }
+
+    private async Task HandleRevealContinue()
+    {
+        showDrawingReveal = false;
+        await ContinueStory();
+    }
+
+    private Task ContinueStory()
+    {
+        showDrawingPrompt = false;
+        showDrawingReveal = false;
+        
+        if (StoryService.HasNextSegment())
+        {
+            StoryService.MoveToNextSegment();
+            LoadCurrentSegment();
+        }
+        else
+        {
+            CompleteStory();
+        }
+        
+        return Task.CompletedTask;
+    }
+
+    private void CompleteStory()
+    {
+        isComplete = true;
+        completedDrawings = StoryService.GetCompletedDrawings();
+        progress = 100;
+    }
+
+    private void StartNewStory()
+    {
+        StoryService.ResetProgress();
+        Navigation.NavigateTo("/stories");
+    }
+
+    private void GoHome()
+    {
+        StoryService.ResetProgress();
+        Navigation.NavigateTo("/");
+    }
+}
